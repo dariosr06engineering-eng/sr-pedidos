@@ -1,0 +1,6 @@
+.git
+.claude
+.env
+informes
+backend/target
+**/*.log

@@ -1,0 +1,50 @@
+# Blueprint de Render: el backend (API + panel del personal) en un servicio web gratuito con Docker.
+# La base de datos está en Supabase y la web del cliente en GitHub Pages.
+# Los valores marcados con «sync: false» los pide Render al crear el servicio (no se guardan en git).
+# Pasos completos en DESPLIEGUE.md.
+services:
+  - type: web
+    name: sr-pedidos
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/carta
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      # Supabase (Connect → Session pooler). Ver DESPLIEGUE.md
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Cuenta del panel del personal (contraseña de al menos 10 caracteres)
+      - key: PANEL_USUARIO
+        sync: false
+      - key: PANEL_PASSWORD
+        sync: false
+      # Cuenta opcional de semi-administrador (todo menos entregar pedidos y encender/apagar el servicio)
+      - key: PANEL_SEMIADMIN_USUARIO
+        sync: false
+      - key: PANEL_SEMIADMIN_PASSWORD
+        sync: false
+      # Stripe en MODO DE PRUEBA (sk_test_…)
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # Dirección de la web en GitHub Pages, p. ej. https://usuario.github.io/sr-pedidos
+      - key: URL_PUBLICA
+        sync: false
+      # Origen de GitHub Pages (sin ruta), p. ej. https://usuario.github.io
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SESION_COOKIE_SEGURA
+        value: "true"
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native
+      - key: FRONTEND_CACHE_SEGUNDOS
+        value: "600"

@@ -1,0 +1,23 @@
+/* =========================================================
+   legal.css — páginas de información (aviso legal, privacidad, cookies)
+   y aviso legal bajo el botón de pagar
+   ========================================================= */
+
+.legal { max-width: 720px; display: flex; flex-direction: column; }
+.legal > * { animation: rise .5s var(--ease) both; }
+.legal .eyebrow { margin-bottom: var(--s-2); }
+.legal .view-title { margin-bottom: var(--s-5); }
+.legal h2 { font-size: 1.2rem; letter-spacing: -.025em; margin: var(--s-6) 0 var(--s-2); }
+.legal p { margin-bottom: var(--s-3); color: var(--fg-2); }
+.legal p strong { color: var(--fg); font-weight: 500; }
+.legal a { color: var(--accent); text-underline-offset: 3px; }
+.legal__callout {
+  padding: var(--s-4) var(--s-5); border-radius: var(--radius);
+  background: radial-gradient(ellipse 80% 140% at 0% 0%, rgb(50 145 255 / .1), transparent 60%), var(--bg-1);
+  border: 1px solid var(--line-strong);
+}
+
+/* Aviso bajo el botón de pagar */
+.legal-consent { font-size: .8rem; color: var(--fg-3); text-align: center; }
+.legal-consent a { color: var(--fg-2); text-underline-offset: 3px; }
+.legal-consent a:hover { color: var(--fg); }

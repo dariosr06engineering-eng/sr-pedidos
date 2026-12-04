@@ -1,0 +1,167 @@
+/* =========================================================
+   inicio.css — portada: hero, pasos, características y llamada final
+   ========================================================= */
+
+/* ---------- Hero ---------- */
+.hero {
+  --mx: 50%; --my: 0%;
+  position: relative; overflow: hidden; isolation: isolate;
+  border-bottom: 1px solid var(--line);
+}
+/* Cuadrícula de fondo que se desvanece hacia los bordes */
+.hero__grid {
+  position: absolute; inset: 0; z-index: -2;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / .07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / .07) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+/* Resplandor de colores (gira muy despacio y sigue un poco al ratón) */
+.hero__glow {
+  position: absolute; z-index: -1;
+  left: calc(var(--mx) - 450px); top: -380px;
+  width: 900px; height: 700px; border-radius: 50%;
+  background: conic-gradient(from 180deg at 50% 50%,
+    #ff4d4d 0deg, #f9cb28 70deg, #3ecf8e 140deg, #3291ff 210deg, #a78bfa 280deg, #ff4d4d 360deg);
+  filter: blur(120px); opacity: .32;
+  animation: glow-turn 24s linear infinite;
+  transition: left 1.2s var(--ease);
+  pointer-events: none;
+}
+@keyframes glow-turn { to { transform: rotate(360deg); } }
+.hero::after {   /* línea de luz bajo el hero */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; z-index: -1;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent);
+}
+
+.hero__inner {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding-block: clamp(72px, 13vw, 152px) clamp(64px, 10vw, 120px);
+}
+
+.pill-link {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 4px 14px 4px 4px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: rgb(10 10 10 / .7);
+  color: var(--fg-2); font-size: .82rem; text-decoration: none;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: border-color .2s, color .2s;
+}
+.pill-link:hover { border-color: rgb(255 255 255 / .35); color: var(--fg); }
+@media (max-width: 480px) { .pill-link__extra { display: none; } }
+.pill-link__tag {
+  padding: 2px 10px; border-radius: 999px; background: var(--fg); color: var(--bg);
+  font-size: .72rem; font-weight: 600;
+}
+
+.hero__title {
+  margin-top: var(--s-5);
+  font-size: clamp(2.6rem, 8vw, 5.4rem); font-weight: 600; line-height: 1; letter-spacing: -.055em;
+  max-width: 14ch;
+}
+.hero__title:focus { outline: none; }
+.hero__title-fade {
+  background: linear-gradient(180deg, #fff 10%, #8a8a8a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero__lead {
+  max-width: 54ch; margin-top: var(--s-5);
+  font-size: clamp(1rem, 2vw, 1.2rem); color: var(--fg-2); line-height: 1.55;
+}
+
+.hero__actions { display: flex; gap: var(--s-3); flex-wrap: wrap; justify-content: center; margin-top: var(--s-6); }
+.hero__actions .btn { min-width: 170px; }
+@media (max-width: 420px) {
+  .hero__actions { flex-direction: column; align-self: stretch; }
+}
+
+/* Estado del servicio (lo rellena views/inicio.js) */
+.hero__status {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  margin-top: var(--s-5); font-size: .82rem; color: var(--fg-2); font-family: var(--f-mono); text-align: left;
+}
+.hero__status::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--fg-3); flex: none;
+}
+.hero__status[data-estado="on"]::before { background: var(--success); box-shadow: 0 0 0 0 rgb(62 207 142 / .6); animation: pulse 2s infinite; }
+.hero__status[data-estado="off"]::before { background: var(--warning); }
+.hero__status[data-estado="cargando"]::before { animation: blink 1.2s ease-in-out infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgb(62 207 142 / 0); } 100% { box-shadow: 0 0 0 0 rgb(62 207 142 / 0); } }
+@keyframes blink { 50% { opacity: .3; } }
+
+/* ---------- Secciones ---------- */
+.section { padding-top: var(--s-8); }
+.section__header { display: flex; flex-direction: column; gap: var(--s-3); margin-bottom: var(--s-6); max-width: 640px; }
+.section__title { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.1; letter-spacing: -.045em; }
+.section__lead { color: var(--fg-2); font-size: 1.05rem; }
+
+/* Pasos: celdas unidas por las líneas de la cuadrícula */
+.steps {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--line); gap: 1px;
+}
+.step { background: var(--bg); padding: var(--s-6) var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); transition: background-color .3s; }
+.step:hover { background: var(--bg-1); }
+.step__num { font-family: var(--f-mono); font-size: .8rem; color: var(--fg-3); }
+.step__title { font-size: 1.25rem; margin-top: var(--s-4); }
+.step p { color: var(--fg-2); font-size: .95rem; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+/* Características: tarjetas con borde que se ilumina al pasar el ratón */
+.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-4); }
+.feature {
+  position: relative; padding: var(--s-6) var(--s-5); border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--bg-1), var(--bg));
+  border: 1px solid var(--line);
+  transition: border-color .3s var(--ease), translate .3s var(--ease);
+}
+/* «translate» (y no «transform») para no chocar con la animación de aparición */
+.feature:hover { border-color: var(--line-strong); translate: 0 -2px; }
+.feature::before {   /* brillo en el borde superior */
+  content: ""; position: absolute; top: -1px; left: 20%; right: 20%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent);
+  opacity: 0; transition: opacity .3s;
+}
+.feature:hover::before { opacity: 1; }
+.feature__title { font-size: 1.1rem; margin-bottom: var(--s-2); }
+.feature p { color: var(--fg-2); font-size: .95rem; }
+@media (max-width: 760px) { .features { grid-template-columns: 1fr; } }
+
+.stack { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
+.stack li {
+  padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+  font-family: var(--f-mono); font-size: .78rem; color: var(--fg-2);
+}
+
+/* Llamada final */
+.cta-band {
+  margin-top: var(--s-8);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); flex-wrap: wrap;
+  padding: var(--s-6); border-radius: var(--radius-lg); border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 60% 120% at 100% 0%, rgb(50 145 255 / .14), transparent 60%),
+    radial-gradient(ellipse 50% 120% at 0% 100%, rgb(167 139 250 / .12), transparent 60%),
+    var(--bg-1);
+}
+.cta-band__title { font-size: clamp(1.4rem, 3vw, 1.9rem); letter-spacing: -.04em; }
+.cta-band__text { color: var(--fg-2); margin-top: var(--s-2); max-width: 56ch; }
+.view--inicio { padding-bottom: var(--s-8); }
+
+/* ---------- Aparición al hacer scroll (efectos.js añade .js-reveal y .is-visible) ---------- */
+.js-reveal .reveal {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease), translate .3s var(--ease),
+              border-color .3s var(--ease), background-color .3s var(--ease), color .2s;
+}
+.js-reveal .reveal.is-visible { opacity: 1; transform: none; }
+.js-reveal .steps .reveal:nth-child(2), .js-reveal .features .reveal:nth-child(2) { transition-delay: .08s; }
+.js-reveal .steps .reveal:nth-child(3), .js-reveal .features .reveal:nth-child(3) { transition-delay: .16s; }
+.js-reveal .features .reveal:nth-child(4) { transition-delay: .24s; }
+.js-reveal .hero__inner > .reveal:nth-child(2) { transition-delay: .06s; }
+.js-reveal .hero__inner > .reveal:nth-child(3) { transition-delay: .12s; }
+.js-reveal .hero__inner > .reveal:nth-child(4) { transition-delay: .18s; }
+.js-reveal .hero__inner > .reveal:nth-child(5) { transition-delay: .24s; }

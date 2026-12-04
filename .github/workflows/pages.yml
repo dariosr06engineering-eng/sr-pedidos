@@ -1,0 +1,67 @@
+# Publica la web del cliente en GitHub Pages cada vez que cambia algo en frontend/ (rama main).
+#
+# GitHub Pages solo sirve archivos estáticos: la API (Java) está en Render. Este flujo:
+#   1. copia frontend/static y pone frontend/templates/index.html en la raíz del sitio;
+#   2. escribe static/js/config.js con la dirección de la API (variable del repositorio API_URL);
+#   3. añade una política de seguridad (CSP) que solo permite hablar con esa API.
+# El panel del personal NO se publica aquí: se usa desde Render (https://<tu-servicio>.onrender.com/panel),
+# porque su sesión necesita estar en el mismo dominio que la API.
+#
+# Requisitos (una sola vez): Settings → Pages → Source: «GitHub Actions», y
+# Settings → Secrets and variables → Actions → Variables → API_URL = https://<tu-servicio>.onrender.com
+name: Publicar la web en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar la web
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          set -euo pipefail
+          API_URL="${API_URL%/}"
+          if [ -z "$API_URL" ]; then
+            echo "::error::Falta la variable del repositorio API_URL (Settings → Secrets and variables → Actions → Variables)."
+            exit 1
+          fi
+          case "$API_URL" in
+            https://*) ;;
+            *) echo "::error::API_URL debe empezar por https:// (ahora: $API_URL)"; exit 1 ;;
+          esac
+
+          mkdir -p _site
+          cp -r frontend/static _site/static
+          CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${API_URL}; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+          sed -e 's#\.\./static/#static/#g' \
+              -e "s#<meta charset=\"utf-8\">#<meta charset=\"utf-8\">\n  <meta http-equiv=\"Content-Security-Policy\" content=\"${CSP}\">#" \
+              frontend/templates/index.html > _site/index.html
+          printf '// Generado por .github/workflows/pages.yml\nwindow.APP_API_BASE = "%s/api";\n' "$API_URL" > _site/static/js/config.js
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: despliegue
+        uses: actions/deploy-pages@v4

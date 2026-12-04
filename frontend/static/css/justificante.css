@@ -1,0 +1,126 @@
+/* =========================================================
+   justificante.css — ticket del pedido y enlace «Mi pedido»
+   ========================================================= */
+
+.success-badge {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--success-bg); color: var(--success); border: 1px solid rgb(62 207 142 / .35);
+  font-size: 1.5rem; font-weight: 600;
+  box-shadow: 0 0 40px -6px rgb(62 207 142 / .45);
+  animation: pop .5s var(--ease) both !important;
+}
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+
+.ticket {
+  position: relative; max-width: 640px; margin: 0 auto;
+  background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: var(--s-6); box-shadow: 0 30px 80px -40px rgb(0 0 0 / .9);
+  animation: rise .5s .05s var(--ease) both;
+}
+.ticket::before {   /* brillo en el borde superior */
+  content: ""; position: absolute; top: -1px; left: 15%; right: 15%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .5), transparent);
+}
+.ticket__top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-5); flex-wrap: wrap; }
+.ticket__label { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .04em; font-size: .7rem; color: var(--fg-3); }
+.ticket__order { font-family: var(--f-mono); font-size: 1.7rem; font-weight: 500; letter-spacing: -.02em; margin-top: var(--s-1); }
+.ticket__date { color: var(--fg-2); font-size: .88rem; margin-top: var(--s-1); }
+.ticket__eta { margin-top: var(--s-2); font-size: .9rem; color: var(--success); }
+
+.pickup-code {
+  text-align: center; padding: var(--s-4) var(--s-5);
+  background:
+    radial-gradient(ellipse 80% 120% at 50% 0%, rgb(50 145 255 / .16), transparent 70%),
+    var(--bg);
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+}
+.pickup-code__digits {
+  font-family: var(--f-mono); font-size: 2.6rem; font-weight: 500; line-height: 1;
+  letter-spacing: .3em; margin: var(--s-2) 0 var(--s-1);
+  padding-left: .3em; /* compensa el letter-spacing final */
+  font-variant-numeric: tabular-nums; color: #fff;
+}
+.pickup-code__help { font-size: .75rem; color: var(--fg-3); }
+
+/* Borde troquelado de ticket */
+.ticket__divider {
+  position: relative; height: 0; margin: var(--s-5) calc(-1 * var(--s-6));
+  border-top: 1px dashed var(--line-strong);
+}
+.ticket__divider::before, .ticket__divider::after {
+  content: ""; position: absolute; top: -12px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.ticket__divider::before { left: -13px; }
+.ticket__divider::after { right: -13px; }
+
+.ticket__customer { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s-4); margin: 0 0 var(--s-5); }
+.ticket__customer dt { font-size: .75rem; color: var(--fg-3); }
+.ticket__customer dd { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
+
+.status-pill {
+  display: inline-block; padding: 1px 10px; border-radius: 999px;
+  background: var(--bg-3); color: var(--fg); border: 1px solid var(--line-strong); font-size: .78rem;
+}
+
+.ticket__table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ticket__table th, .ticket__table td { padding: var(--s-2) 0; text-align: left; }
+.ticket__table thead th { font-family: var(--f-mono); font-weight: 400; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--fg-3); border-bottom: 1px solid var(--line); }
+.ticket__table tbody td { border-bottom: 1px solid var(--line); color: var(--fg-2); }
+.ticket__table tbody td:first-child { color: var(--fg); }
+.ticket__table .num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; padding-left: var(--s-3); white-space: nowrap; }
+.ticket__table tfoot th, .ticket__table tfoot td { padding-top: var(--s-4); font-size: 1.05rem; font-weight: 600; }
+
+@media (max-width: 520px) {
+  .ticket { padding: var(--s-5) var(--s-4); }
+  .ticket__divider { margin-inline: calc(-1 * var(--s-4)); }
+  .ticket__top { flex-direction: column; align-items: stretch; }
+  /* Oculta el precio unitario sin quitar la columna (con display:none el total, que ocupa
+     3 columnas, dejaba los importes de las líneas desalineados) */
+  .ticket__table th:nth-child(3), .ticket__table td:nth-child(3) { width: 0; padding: 0; font-size: 0; visibility: hidden; }
+  .ticket__table tfoot th { padding-right: 0; }
+}
+
+.ticket__pickup { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px dashed var(--line-strong); font-size: .85rem; color: var(--fg-3); text-align: center; }
+.ticket__pickup strong { color: var(--fg-2); font-weight: 500; }
+
+.ticket__agotados {
+  margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-radius: var(--radius);
+  background: var(--danger-bg); color: var(--danger); border: 1px solid rgb(255 97 102 / .25); font-size: .86rem;
+}
+
+.ticket-actions { display: flex; justify-content: center; gap: var(--s-3); flex-wrap: wrap; margin-top: var(--s-6); }
+
+/* ---------- Enlace «Mi pedido» ---------- */
+.ticket-enlace {
+  max-width: 640px; margin: var(--s-5) auto 0; padding: var(--s-5);
+  background: var(--bg); border: 1px dashed var(--line-strong); border-radius: var(--radius-lg);
+  animation: rise .5s .12s var(--ease) both;
+}
+.ticket-enlace__titulo { font-size: 1rem; margin: 0 0 var(--s-2); }
+.ticket-enlace__texto { font-size: .88rem; color: var(--fg-2); margin: 0 0 var(--s-4); }
+.ticket-enlace__fila { display: flex; gap: var(--s-2); }
+.ticket-enlace__url {
+  flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; font-family: var(--f-mono); font-size: .8rem;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg-1); color: var(--fg-2);
+}
+.ticket-enlace__url:focus { outline: none; border-color: var(--fg-2); box-shadow: 0 0 0 3px rgb(255 255 255 / .1); }
+.ticket-enlace__estado { font-size: .85rem; color: var(--success); margin: var(--s-2) 0 0; min-height: 1.2em; }
+@media (max-width: 520px) {
+  .ticket-enlace { padding: var(--s-4); }
+  .ticket-enlace__fila { flex-direction: column; }
+}
+
+/* ---------- Impresión: solo el ticket, en blanco y negro ---------- */
+@media print {
+  .site-header, .site-footer, .ticket-actions, .ticket-enlace, .view-header .success-badge, .skip-link { display: none !important; }
+  body, .ticket, .pickup-code { background: #fff !important; color: #000 !important; }
+  main { padding: 0; }
+  .view, .ticket { animation: none !important; }
+  .view-title, .lead, .ticket *, .pickup-code__digits { color: #000 !important; }
+  .ticket { box-shadow: none; border: 1px solid #999; }
+  .ticket::before, .ticket__divider::before, .ticket__divider::after { display: none; }
+  .pickup-code { border: 2px solid #000; }
+  .status-pill { border-color: #000; background: none; }
+  .ticket__table tbody td, .ticket__table thead th, .ticket__divider, .ticket__pickup { border-color: #999 !important; }
+}

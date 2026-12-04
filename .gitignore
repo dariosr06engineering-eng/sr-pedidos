@@ -1,0 +1,30 @@
+# Maven / Java
+target/
+*.class
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Configuración local con secretos
+.env
+application-local.properties
+
+# Informes semanales (datos de ventas del negocio: no se suben al repositorio)
+informes/
+
+# Credenciales de prueba locales
+credenciales-locales.txt
+
+# Notas y configuración locales de Claude Code (no se publican)
+CLAUDE.md
+.claude/

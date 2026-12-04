@@ -1,0 +1,94 @@
+# Todo el proyecto en Docker (desarrollo en local):
+#   db       PostgreSQL 17 con la base de datos app_db (los datos se guardan en el volumen "datos-bd")
+#   backend  Spring Boot: la web en http://localhost:8080/ y el panel en http://localhost:8080/panel
+#   stripe   Stripe CLI: reenvía al backend los avisos de pago de Stripe (modo de prueba)
+#
+# Las contraseñas y claves van en el archivo .env (copia de .env.example; NO se sube a git).
+# Arrancar:  docker compose up --build      Parar:  docker compose down
+# Pasos en README.md, apartado "Ejecutarlo en local".
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app_db
+      POSTGRES_USER: pedidos
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+      TZ: Europe/Madrid
+    volumes:
+      - datos-bd:/var/lib/postgresql/data
+    ports:
+      # Solo accesible desde este ordenador (para DBeaver, pgAdmin…)
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pedidos -d app_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/app_db
+      DB_USER: pedidos
+      DB_PASSWORD: ${DB_PASSWORD}
+      PANEL_USUARIO: ${PANEL_USUARIO:-}
+      PANEL_PASSWORD: ${PANEL_PASSWORD:-}
+      PANEL_SEMIADMIN_USUARIO: ${PANEL_SEMIADMIN_USUARIO:-}
+      PANEL_SEMIADMIN_PASSWORD: ${PANEL_SEMIADMIN_PASSWORD:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_METODOS_PAGO: ${STRIPE_METODOS_PAGO:-card}
+      TIEMPO_PAGO_MINUTOS: ${TIEMPO_PAGO_MINUTOS:-5}
+      URL_PUBLICA: ${URL_PUBLICA:-}
+      # Detrás del túnel: Tomcat lee X-Forwarded-Proto/For SOLO si la petición llega desde una IP
+      # de red interna (el contenedor del túnel). Así la vuelta de Stripe va a https:// y el límite
+      # por IP ve la IP real del cliente. Sin túnel no cambia nada.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    volumes:
+      # La web se lee directamente de la carpeta frontend/: los cambios se ven al recargar
+      # el navegador, sin reconstruir la imagen. (Los cambios en Java sí necesitan --build.)
+      - ./frontend:/app/frontend:ro
+      # Informes semanales (CSV) en la carpeta informes/ del proyecto (fuera de git)
+      - ./informes:/app/informes
+    ports:
+      - "8080:8080"
+
+  stripe:
+    # Versión fija (no "latest"): una actualización no entra sin enterarse. Para actualizar, cambiar
+    # el número (versiones en https://hub.docker.com/r/stripe/stripe-cli/tags) y "docker compose pull".
+    image: stripe/stripe-cli:v1.55.20
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    # Solo los avisos que usa el backend (StripePasarela)
+    command:
+      - listen
+      - --events
+      - checkout.session.completed,checkout.session.async_payment_succeeded
+      - --forward-to
+      - http://backend:8080/api/pagos/stripe/aviso
+
+  # Túnel de Cloudflare: da una dirección pública temporal https://….trycloudflare.com para
+  # enseñar la web desde cualquier red (p. ej. eduroam, que no deja conectar entre dispositivos).
+  # NO arranca con "docker compose up": solo con  docker compose --profile tunel up -d
+  # Mientras está encendido, la web y el panel (con su contraseña) quedan abiertos a internet.
+  # La dirección cambia cada vez que se arranca: docker compose logs tunel | Select-String trycloudflare
+  tunel:
+    # Versión fija, igual que la de Stripe (https://hub.docker.com/r/cloudflare/cloudflared/tags)
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["tunel"]
+    restart: unless-stopped
+    depends_on:
+      - backend
+    command: ["tunnel", "--no-autoupdate", "--url", "http://backend:8080"]
+
+volumes:
+  datos-bd:

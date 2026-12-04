@@ -1,0 +1,96 @@
+/* =========================================================
+   carta.css — vista de consulta de la carta
+   ========================================================= */
+
+.carta-nav {
+  position: sticky; top: var(--header-h); z-index: 10;
+  display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * var(--s-5)); padding: var(--s-3) var(--s-5);
+  background: rgb(0 0 0 / .8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.carta-nav::-webkit-scrollbar { display: none; }
+@media (max-width: 520px) { .carta-nav { margin-inline: calc(-1 * var(--s-4)); padding-inline: var(--s-4); } }
+
+.carta { display: flex; flex-direction: column; gap: var(--s-8); margin-top: var(--s-6); }
+.carta > * { animation: rise .5s var(--ease) both; }
+
+.carta-section__header { display: flex; flex-direction: column; gap: var(--s-2); margin-bottom: var(--s-4); }
+.carta-section__title { font-size: 1.6rem; letter-spacing: -.04em; }
+.carta-section__detail { color: var(--fg-2); }
+.carta-badge {
+  align-self: flex-start; padding: 3px 12px; border-radius: 999px;
+  background: rgb(167 139 250 / .1); color: var(--violet); border: 1px solid rgb(167 139 250 / .25);
+  font-size: .8rem;
+}
+
+/* ---------- Lista con puntos guía ---------- */
+.carta-list {
+  display: grid; gap: 0 var(--s-6);
+  background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: var(--s-2) var(--s-5);
+}
+@media (min-width: 860px) { .carta-list { grid-template-columns: 1fr 1fr; } }
+.carta-item { padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 860px) {
+  .carta-item:nth-last-child(-n+2):nth-child(odd), .carta-item:last-child { border-bottom: 0; }
+}
+@media (max-width: 859px) { .carta-item:last-child { border-bottom: 0; } }
+.carta-item__line { display: flex; align-items: baseline; gap: var(--s-2); }
+.carta-item__name { font-size: .98rem; font-weight: 500; letter-spacing: -.01em; }
+.carta-item__dots { flex: 1; min-width: 16px; border-bottom: 1px dashed rgb(255 255 255 / .16); transform: translateY(-4px); }
+.carta-item__price { font-family: var(--f-mono); font-size: .92rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.carta-item__desc { color: var(--fg-2); font-size: .88rem; margin-top: 2px; }
+
+/* ---------- Menús ---------- */
+.menu-cards { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.menu-card {
+  position: relative; display: flex; flex-direction: column; gap: var(--s-3);
+  padding: var(--s-5); border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--bg-1), var(--bg));
+  border: 1px solid var(--line);
+  transition: border-color .3s var(--ease), translate .3s var(--ease);
+}
+.menu-card:hover { border-color: var(--line-strong); translate: 0 -2px; }
+.menu-card__name { font-size: 1.2rem; letter-spacing: -.03em; }
+.menu-card__list { display: flex; flex-direction: column; gap: 6px; flex: 1; color: var(--fg-2); font-size: .92rem; }
+.menu-card__list li { padding-left: 1.4em; position: relative; }
+.menu-card__list li::before { content: "✓"; position: absolute; left: 0; color: var(--success); }
+.menu-card__price {
+  align-self: flex-start; font-family: var(--f-mono); font-size: 1.3rem; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Extras ---------- */
+.extras-grid {
+  display: grid; gap: var(--s-2) var(--s-6); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--s-4) var(--s-5);
+}
+.extra { display: flex; justify-content: space-between; gap: var(--s-2); font-size: .92rem; color: var(--fg-2); }
+.extra__price { font-family: var(--f-mono); color: var(--fg); font-variant-numeric: tabular-nums; }
+
+/* ---------- Avisos y CTA ---------- */
+.carta-avisos { text-align: center; }
+.carta-avisos ul { display: flex; flex-direction: column; gap: var(--s-1); color: var(--fg-3); font-size: .85rem; }
+
+.carta-cta {
+  margin-top: var(--s-8); padding: var(--s-6);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse 60% 140% at 100% 0%, rgb(50 145 255 / .12), transparent 60%), var(--bg-1);
+}
+.carta-cta__title { font-size: 1.4rem; letter-spacing: -.035em; margin-bottom: var(--s-1); }
+.carta-cta p { color: var(--fg-2); }
+
+.carta-alergenos { font-size: .76rem; color: var(--fg-3); margin-top: 4px; }
+.menu-card .carta-alergenos { margin-top: auto; }
+.carta-aviso-alergenos {
+  padding: var(--s-3) var(--s-4); border-radius: var(--radius);
+  background: var(--warning-bg); color: var(--warning); border: 1px solid rgb(245 166 35 / .25);
+  font-size: .86rem;
+}
+
+/* Carga */
+.skeleton-list { display: grid; gap: var(--s-3); }
+.skeleton-list .skeleton { height: 56px; border-radius: var(--radius); }
+.skeleton-list .skeleton:first-child { width: 40%; height: 28px; }

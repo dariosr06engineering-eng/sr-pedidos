@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedidos SR</title>
+  <meta name="description" content="Pedidos SR: web de pedidos online para recoger en el local. Catálogo en tiempo real, pago con Stripe, justificante con código de recogida y panel para el personal. Proyecto de demostración.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="../static/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/css/fonts.css">
+  <link rel="stylesheet" href="../static/css/base.css">
+  <link rel="stylesheet" href="../static/css/layout.css">
+  <link rel="stylesheet" href="../static/css/inicio.css">
+  <link rel="stylesheet" href="../static/css/carta.css">
+  <link rel="stylesheet" href="../static/css/catalogo.css">
+  <link rel="stylesheet" href="../static/css/checkout.css">
+  <link rel="stylesheet" href="../static/css/justificante.css">
+  <link rel="stylesheet" href="../static/css/legal.css">
+</head>
+<body data-route="inicio">
+  <!-- Logotipo (se reutiliza con <use href="#logo">) -->
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="8" fill="currentColor"/>
+      <path d="M9.5 13h13l-1 9.6a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8Z" fill="var(--logo-ink, #000)"/>
+      <path d="M12.8 13v-1.6a3.2 3.2 0 0 1 6.4 0V13" stroke="var(--logo-ink, #000)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="#/inicio" aria-label="Pedidos SR, ir al inicio">
+        <svg class="logo brand__mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><use href="#logo"/></svg>
+        <span class="brand__name">Pedidos SR</span>
+      </a>
+
+      <!-- Navegación general (inicio y catálogo) -->
+      <nav class="main-nav" aria-label="Principal">
+        <a class="main-nav__link" href="#/inicio" data-nav="inicio">Inicio</a>
+        <a class="main-nav__link main-nav__link--secondary" href="#/carta" data-nav="carta">Catálogo</a>
+        <a class="btn btn--primary btn--sm main-nav__cta" href="#/pedido" data-nav="pedido">Pedir online</a>
+      </nav>
+
+      <!-- Progreso del pedido (solo en el flujo de compra) -->
+      <ol class="stepper" aria-label="Progreso del pedido">
+        <li class="stepper__step" data-step="pedido"><span class="stepper__num">1</span><span class="stepper__label">Cesta</span></li>
+        <li class="stepper__step" data-step="checkout"><span class="stepper__num">2</span><span class="stepper__label">Pago</span></li>
+        <li class="stepper__step" data-step="justificante"><span class="stepper__num">3</span><span class="stepper__label">Justificante</span></li>
+      </ol>
+
+      <button class="cart-toggle" type="button" aria-controls="cesta" aria-expanded="false" data-action="toggle-cart">
+        <svg class="cart-toggle__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Zm4 0V6a3 3 0 0 1 6 0v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span class="cart-toggle__label">Cesta</span>
+        <span class="cart-toggle__count" data-cart-count>0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ VISTA 0: INICIO ============ -->
+    <section class="view view--inicio" data-view="inicio" aria-labelledby="titulo-inicio">
+      <div class="hero">
+        <div class="hero__grid" aria-hidden="true"></div>
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="hero__inner container">
+          <a class="pill-link reveal" href="#/aviso-legal">
+            <span class="pill-link__tag">Demo</span>
+            Proyecto de portfolio<span class="pill-link__extra"> · Pagos en modo de prueba</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <h1 id="titulo-inicio" class="hero__title reveal" tabindex="-1">
+            Haz tu pedido online.<br>
+            <span class="hero__title-fade">Recógelo sin esperas.</span>
+          </h1>
+          <p class="hero__lead reveal">
+            Elige en el catálogo, paga de forma segura con Stripe y recibe un justificante con tu
+            código de recogida. El local ve el pedido al momento en su panel.
+          </p>
+
+          <div class="hero__actions reveal">
+            <a class="btn btn--primary btn--lg" href="#/pedido">Hacer un pedido</a>
+            <a class="btn btn--secondary btn--lg" href="#/carta">Ver el catálogo</a>
+          </div>
+          <p class="hero__status reveal" data-choice-pedido data-estado="cargando" role="status">Conectando con el servidor…</p>
+        </div>
+      </div>
+
+      <div class="container">
+        <!-- Cómo funciona -->
+        <section class="section" aria-labelledby="titulo-pasos">
+          <header class="section__header reveal">
+            <p class="eyebrow">Cómo funciona</p>
+            <h2 id="titulo-pasos" class="section__title">Tres pasos, del catálogo al mostrador.</h2>
+          </header>
+          <ol class="steps">
+            <li class="step reveal">
+              <span class="step__num">01</span>
+              <h3 class="step__title">Elige</h3>
+              <p>El catálogo llega del servidor con la disponibilidad de ese momento: lo agotado o fuera de horario no se puede pedir.</p>
+            </li>
+            <li class="step reveal">
+              <span class="step__num">02</span>
+              <h3 class="step__title">Paga</h3>
+              <p>En la página segura de Stripe. Solo se cobra lo que el local puede servir.</p>
+            </li>
+            <li class="step reveal">
+              <span class="step__num">03</span>
+              <h3 class="step__title">Recoge</h3>
+              <p>Con tu número de pedido y un código de 4 dígitos. Guarda el enlace de tu pedido para volver a verlo.</p>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Qué hay detrás -->
+        <section class="section" aria-labelledby="titulo-detras">
+          <header class="section__header reveal">
+            <p class="eyebrow">Qué hay detrás</p>
+            <h2 id="titulo-detras" class="section__title">Una web pequeña, hecha como una grande.</h2>
+            <p class="section__lead">Backend en Java con Spring Boot y PostgreSQL, frontend en JavaScript sin frameworks.</p>
+          </header>
+          <ul class="features">
+            <li class="feature reveal">
+              <h3 class="feature__title">Pago en dos pasos</h3>
+              <p>Al pagar solo se reserva el importe, y se cobra cuando el pedido se confirma. Si algo se agota mientras pagas, no lo pagas.</p>
+            </li>
+            <li class="feature reveal">
+              <h3 class="feature__title">Catálogo en tiempo real</h3>
+              <p>Precios calculados en el servidor, horarios por sección y productos o componentes agotados al instante.</p>
+            </li>
+            <li class="feature reveal">
+              <h3 class="feature__title">Panel de gestión</h3>
+              <p>Un panel privado para quienes están al frente del negocio.</p>
+            </li>
+            <li class="feature reveal">
+              <h3 class="feature__title">Seguridad</h3>
+              <p>CSP estricta, sesión con CSRF, contraseñas con Argon2, límite de peticiones por IP y datos personales que se borran cada semana.</p>
+            </li>
+          </ul>
+          <ul class="stack reveal" aria-label="Tecnologías">
+            <li>Java 17</li><li>Spring Boot</li><li>PostgreSQL</li><li>Flyway</li><li>Stripe</li><li>JavaScript</li><li>Docker</li>
+          </ul>
+        </section>
+
+        <!-- Llamada final -->
+        <section class="cta-band reveal" aria-labelledby="titulo-probar">
+          <div>
+            <h2 id="titulo-probar" class="cta-band__title">Pruébalo de principio a fin.</h2>
+            <p class="cta-band__text">Haz un pedido de prueba: los pagos están en modo de prueba y no se cobra nada.</p>
+          </div>
+          <a class="btn btn--primary btn--lg" href="#/pedido">Hacer un pedido</a>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ VISTA 1: CATÁLOGO (solo consulta; ruta #/carta) ============ -->
+    <section class="view view--carta container" data-view="carta" aria-labelledby="titulo-carta" hidden>
+      <header class="view-header">
+        <p class="eyebrow">Precios con IVA incluido</p>
+        <h1 id="titulo-carta" class="view-title" tabindex="-1">Catálogo</h1>
+      </header>
+
+      <nav class="carta-nav" aria-label="Secciones de la carta" data-carta-nav></nav>
+
+      <div class="carta" data-carta></div>
+
+      <aside class="carta-cta">
+        <div>
+          <h2 class="carta-cta__title">¿Ya sabes lo que quieres?</h2>
+          <p>Haz tu pedido online y pásate a recogerlo.</p>
+        </div>
+        <a class="btn btn--primary btn--lg" href="#/pedido">Hacer un pedido</a>
+      </aside>
+    </section>
+
+    <!-- ============ VISTA 2: PEDIDO (catálogo + cesta) ============ -->
+    <section class="view view--pedido container" data-view="pedido" aria-labelledby="titulo-pedido" hidden>
+      <div class="catalogo-layout">
+        <div class="catalogo">
+          <header class="view-header">
+            <nav class="back-links" aria-label="Salir del pedido">
+              <a class="back-links__item" href="#/inicio">← Inicio</a>
+              <a class="back-links__item back-links__item--muted" href="#/carta">Ver catálogo</a>
+            </nav>
+            <p class="eyebrow">Pedido online · Recogida en el local<span data-espera-texto></span></p>
+            <h1 id="titulo-pedido" class="view-title" tabindex="-1">Elige tus productos</h1>
+          </header>
+
+          <nav class="category-tabs" aria-label="Categorías" data-category-tabs></nav>
+          <p class="service-off" data-servicio-inactivo role="status" hidden>
+            Ahora mismo el local no está aceptando pedidos online. Puedes consultar el catálogo y volver a intentarlo más tarde.
+          </p>
+          <p class="category-note" data-category-note hidden></p>
+
+          <ul class="product-grid" data-product-grid></ul>
+        </div>
+
+        <aside id="cesta" class="cart" aria-labelledby="titulo-cesta" data-cart>
+          <div class="cart__header">
+            <h2 id="titulo-cesta" class="cart__title">Tu cesta</h2>
+            <button class="icon-btn cart__close" type="button" aria-label="Cerrar cesta" data-action="toggle-cart">✕</button>
+          </div>
+
+          <p class="cart__empty" data-cart-empty>Tu cesta está vacía. Añade algo del catálogo.</p>
+          <ul class="cart__list" data-cart-list aria-live="polite"></ul>
+
+          <dl class="totals" data-cart-totals>
+            <div class="totals__row"><dt>Subtotal</dt><dd data-cart-subtotal>0,00 €</dd></div>
+            <div class="totals__row totals__row--total"><dt>Total</dt><dd data-cart-total>0,00 €</dd></div>
+          </dl>
+
+          <button class="btn btn--primary btn--block" type="button" data-action="go-checkout" disabled>
+            Tramitar pedido
+          </button>
+        </aside>
+      </div>
+      <div class="cart-backdrop" data-action="toggle-cart" hidden></div>
+
+      <!-- Móvil: barra fija abajo para abrir la cesta (solo se ve con productos en la cesta) -->
+      <button class="cart-bar" type="button" data-action="toggle-cart" data-cart-bar hidden>
+        <span class="cart-bar__count" data-cart-bar-count></span>
+        <span class="cart-bar__label">Ver cesta</span>
+        <span class="cart-bar__total" data-cart-bar-total></span>
+      </button>
+    </section>
+
+    <!-- ============ VISTA 3: CHECKOUT / PAGO ============ -->
+    <section class="view view--checkout container" data-view="checkout" aria-labelledby="titulo-checkout" hidden>
+      <header class="view-header">
+        <nav class="back-links" aria-label="Salir del pago">
+          <button class="back-links__item" type="button" data-action="go-pedido">← Volver al pedido</button>
+          <a class="back-links__item back-links__item--muted" href="#/inicio">Inicio</a>
+        </nav>
+        <h1 id="titulo-checkout" class="view-title" tabindex="-1">Finalizar pedido</h1>
+      </header>
+
+      <div class="checkout-layout">
+        <form class="checkout-form" data-checkout-form novalidate>
+          <fieldset class="card">
+            <legend class="card__title">Datos de recogida</legend>
+            <div class="field">
+              <label for="nombre">Nombre completo</label>
+              <input id="nombre" name="nombre" type="text" autocomplete="name" required maxlength="100" placeholder="María García">
+              <p class="field__error" data-error-campo="nombre" hidden></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="email">Correo electrónico</label>
+                <input id="email" name="email" type="email" autocomplete="email" required maxlength="150" placeholder="maria@ejemplo.com">
+                <p class="field__error" data-error-campo="email" hidden></p>
+              </div>
+              <div class="field">
+                <label for="telefono">Teléfono <span class="optional">(opcional)</span></label>
+                <input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="20" placeholder="600 000 000"
+                       pattern="[0-9 +\(\)\-]*" title="Solo números, espacios y los signos + ( ) -">
+                <p class="field__error" data-error-campo="telefono" hidden></p>
+              </div>
+            </div>
+            <p class="field__hint">Es una demo: puedes usar un nombre y un correo inventados.</p>
+          </fieldset>
+
+          <section class="card pago-seguro" aria-labelledby="titulo-pago-seguro">
+            <h2 id="titulo-pago-seguro" class="card__title">Pago</h2>
+            <p>Al pulsar el botón irás a la <strong>página de pago segura de Stripe</strong>, donde podrás pagar con
+              tarjeta. Después volverás aquí para ver tu justificante.</p>
+            <p class="pago-seguro__tiempo" data-tiempo-pago hidden></p>
+            <p class="pago-seguro__nota">Los datos de la tarjeta se introducen en Stripe: esta web no los ve ni los guarda.
+              Si algún producto se agota mientras pagas, no se te cobra.</p>
+          </section>
+
+          <p class="form-error" data-form-error role="alert" tabindex="-1" hidden>Revisa los campos marcados.</p>
+
+          <button class="btn btn--primary btn--block btn--lg" type="submit" data-pay-button>
+            <span data-pay-label>Ir a pagar</span>
+          </button>
+          <p class="legal-consent">
+            Al pulsar «Ir a pagar» aceptas las <a href="#/aviso-legal">condiciones de la demo</a> y confirmas que has leído la
+            <a href="#/privacidad">política de privacidad</a>. Tus datos solo se usan para gestionar este pedido.
+          </p>
+        </form>
+
+        <aside class="card order-summary" aria-labelledby="titulo-resumen">
+          <h2 id="titulo-resumen" class="card__title">Resumen del pedido</h2>
+          <ul class="summary-list" data-summary-list></ul>
+          <dl class="totals">
+            <div class="totals__row totals__row--total"><dt>Total</dt><dd data-summary-total>0,00 €</dd></div>
+          </dl>
+          <p class="summary-note" data-summary-agotados hidden>Los productos agotados o fuera de horario no se incluirán en el pedido ni se cobrarán.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ CONFIRMACIÓN DEL PAGO (al volver de la pasarela) ============ -->
+    <section class="view view--pago container" data-view="pago" aria-labelledby="titulo-pago" hidden>
+      <header class="view-header view-header--center">
+        <span class="pago-estado__icono" data-pago-icono aria-hidden="true"></span>
+        <h1 id="titulo-pago" class="view-title" tabindex="-1" data-pago-titulo>Confirmando tu pago…</h1>
+        <p class="lead" data-pago-mensaje role="status" aria-live="polite">Estamos confirmando tu pedido con el local. No cierres esta página.</p>
+      </header>
+      <div class="ticket-actions" data-pago-acciones hidden>
+        <button class="btn btn--secondary" type="button" data-action="comprobar-pago" data-pago-reintentar hidden>Comprobar otra vez</button>
+        <button class="btn btn--primary" type="button" data-action="volver-cesta">Volver a mi pedido</button>
+      </div>
+    </section>
+
+    <!-- ============ VISTA 4: JUSTIFICANTE ============ -->
+    <section class="view view--justificante container" data-view="justificante" aria-labelledby="titulo-justificante" hidden>
+      <header class="view-header view-header--center">
+        <span class="success-badge" aria-hidden="true" data-ticket-badge>✓</span>
+        <h1 id="titulo-justificante" class="view-title" tabindex="-1" data-ticket-titulo>¡Pedido confirmado!</h1>
+        <p class="lead" data-ticket-lead role="status">Guarda este justificante: lo necesitarás para recoger tu pedido.</p>
+      </header>
+
+      <div class="ticket-actions" data-ticket-error hidden>
+        <button class="btn btn--primary" type="button" data-action="new-order">Hacer un pedido</button>
+      </div>
+
+      <article class="ticket" aria-label="Justificante de compra" data-ticket>
+        <div class="ticket__top">
+          <div class="ticket__meta">
+            <p class="ticket__label">Nº de pedido</p>
+            <p class="ticket__order" data-ticket-number></p>
+            <p class="ticket__date" data-ticket-date></p>
+            <p class="ticket__eta" data-ticket-eta hidden></p>
+          </div>
+          <div class="pickup-code">
+            <p class="ticket__label">Código de recogida</p>
+            <p class="pickup-code__digits" data-ticket-code aria-describedby="code-help"></p>
+            <p id="code-help" class="pickup-code__help">Muéstralo en el mostrador</p>
+          </div>
+        </div>
+
+        <div class="ticket__divider" aria-hidden="true"></div>
+
+        <dl class="ticket__customer">
+          <div><dt>Cliente</dt><dd data-ticket-name></dd></div>
+          <div><dt>Email</dt><dd data-ticket-email></dd></div>
+          <div><dt>Estado</dt><dd><span class="status-pill" data-ticket-status></span></dd></div>
+          <div><dt>Pago</dt><dd data-ticket-payment></dd></div>
+        </dl>
+
+        <table class="ticket__table">
+          <caption class="visually-hidden">Desglose del pedido</caption>
+          <thead>
+            <tr><th scope="col">Producto</th><th scope="col" class="num">Cant.</th><th scope="col" class="num">Precio</th><th scope="col" class="num">Importe</th></tr>
+          </thead>
+          <tbody data-ticket-lines></tbody>
+          <tfoot>
+            <tr><th scope="row" colspan="3">Total (IVA incl.)</th><td class="num" data-ticket-total></td></tr>
+          </tfoot>
+        </table>
+
+        <p class="ticket__agotados" data-ticket-agotados hidden></p>
+
+        <p class="ticket__pickup">Recogida en el local · <strong data-ticket-local></strong></p>
+      </article>
+
+      <section class="ticket-enlace" data-ticket-enlace hidden aria-labelledby="titulo-enlace">
+        <h2 id="titulo-enlace" class="ticket-enlace__titulo">Guarda el enlace de tu pedido</h2>
+        <p class="ticket-enlace__texto">Si cierras esta página o pierdes el justificante, con este enlace vuelves a ver tu pedido:
+          número, fecha y hora, código de recogida y estado. Guárdalo en favoritos o cópialo.
+          Funciona hasta el lunes siguiente al pedido. No lo compartas: con él se ve tu código de recogida.</p>
+        <div class="ticket-enlace__fila">
+          <input class="ticket-enlace__url" type="text" readonly data-ticket-enlace-url aria-label="Enlace de tu pedido">
+          <button class="btn btn--primary" type="button" data-action="copiar-enlace">Copiar enlace</button>
+        </div>
+        <p class="ticket-enlace__estado" data-ticket-enlace-estado role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="ticket-actions" data-ticket-acciones>
+        <button class="btn btn--secondary" type="button" data-action="print">Imprimir justificante</button>
+        <button class="btn btn--primary" type="button" data-action="new-order">Hacer otro pedido</button>
+      </div>
+    </section>
+
+    <!-- ============ PÁGINAS LEGALES (proyecto de demostración) ============ -->
+
+    <section class="view view--legal container" data-view="aviso-legal" aria-labelledby="titulo-aviso" hidden>
+      <article class="legal">
+        <p class="eyebrow">Información</p>
+        <h1 id="titulo-aviso" class="view-title" tabindex="-1">Aviso legal y condiciones de la demo</h1>
+
+        <p class="legal__callout"><strong>Pedidos SR es un proyecto de demostración</strong> para un portfolio. No es un
+          negocio real: no se venden productos ni se preparan pedidos, y los pagos usan el <strong>modo de prueba de
+          Stripe</strong>, en el que no se mueve dinero real. No introduzcas los datos de una tarjeta real.</p>
+
+        <h2>Qué muestra</h2>
+        <p>El funcionamiento completo de una web de pedidos para recoger en el local: catálogo con disponibilidad en tiempo real,
+          cesta, pago en la página de Stripe, justificante con número de pedido y código de recogida, y el panel con el que el
+          personal gestiona los pedidos. Las secciones, los productos y los precios son de ejemplo.</p>
+
+        <h2>Cómo funcionaría un pedido real</h2>
+        <p><strong>Precios.</strong> Los precios mostrados son finales e incluyen el IVA. Algunas secciones solo se venden en
+          una franja horaria (mañana, tarde o noche), indicada en el catálogo.</p>
+        <p><strong>Pago.</strong> El pedido solo queda registrado cuando el pago se ha completado. Con tarjeta, el importe se
+          autoriza (queda retenido) al pagar y se cobra al confirmarse el pedido, unos segundos después. Si algún producto
+          está agotado o fuera de horario, o se agota mientras pagas, no se incluye en el pedido ni se cobra; si no queda
+          nada que servir, no se cobra nada y la retención se libera.</p>
+        <p><strong>Recogida.</strong> No hay envíos a domicilio. El pedido se recoge en el local presentando el número de
+          pedido y el código de 4 dígitos del justificante.</p>
+
+        <h2>Propiedad intelectual</h2>
+        <p>El código, los textos y el diseño son originales de este proyecto. La tipografía Inter se distribuye bajo la licencia
+          SIL Open Font License 1.1.</p>
+      </article>
+    </section>
+
+    <section class="view view--legal container" data-view="privacidad" aria-labelledby="titulo-privacidad" hidden>
+      <article class="legal">
+        <p class="eyebrow">Información</p>
+        <h1 id="titulo-privacidad" class="view-title" tabindex="-1">Privacidad</h1>
+
+        <p class="legal__callout">Como es una demo, <strong>puedes usar un nombre y un correo inventados</strong>: el pedido
+          funciona igual.</p>
+
+        <h2>Qué datos se guardan y para qué</h2>
+        <p>Al hacer un pedido se guardan el <strong>nombre</strong>, el <strong>email</strong>, el <strong>teléfono</strong>
+          (opcional) y el <strong>contenido del pedido</strong>, solo para mostrar el pedido en el justificante y en el panel
+          del local.</p>
+        <p><strong>Los datos de la tarjeta no llegan a esta web</strong>: se introducen directamente en la página de pago de Stripe.</p>
+
+        <h2>Cuánto tiempo se conservan</h2>
+        <p>Cada lunes se borran del sistema los pedidos de la semana anterior, con sus datos personales. Solo se conserva un
+          resumen de ventas (productos, importes y fechas) sin datos personales, para las estadísticas.</p>
+
+        <h2>Con quién se comparten</h2>
+        <p>Con nadie, salvo los proveedores que hacen funcionar la demo: el alojamiento de la web y de la base de datos, y
+          Stripe, que recibe el nombre, el email y el importe para procesar el pago de prueba según su
+          <a href="https://stripe.com/es/privacy" target="_blank" rel="noopener">política de privacidad</a>.</p>
+      </article>
+    </section>
+
+    <section class="view view--legal container" data-view="cookies" aria-labelledby="titulo-cookies" hidden>
+      <article class="legal">
+        <p class="eyebrow">Información</p>
+        <h1 id="titulo-cookies" class="view-title" tabindex="-1">Cookies</h1>
+
+        <h2>Esta web no usa cookies</h2>
+        <p>No hay cookies de análisis, publicidad ni seguimiento.</p>
+
+        <h2>Almacenamiento técnico</h2>
+        <p>Para que no pierdas tu cesta ni tu justificante si recargas la página, el navegador los guarda temporalmente en su
+          «almacenamiento de sesión» (<code>sessionStorage</code>). No se envía a nadie y se borra al cerrar la pestaña.</p>
+
+        <h2>Página de pago (Stripe)</h2>
+        <p>Para pagar, la web te lleva a la página de Stripe, que no forma parte de esta web. Allí Stripe usa sus propias
+          cookies, necesarias para procesar el pago y prevenir el fraude, según su
+          <a href="https://stripe.com/es/legal/cookies-policy" target="_blank" rel="noopener">política de cookies</a>.</p>
+
+        <h2>Tipografías</h2>
+        <p>Se sirven desde la propia web, sin conexiones con terceros.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__brand">
+        <svg class="logo" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><use href="#logo"/></svg>
+        <span>Pedidos SR</span>
+        <span class="site-footer__small">Proyecto de demostración · Solo recogida en el local</span>
+      </div>
+      <nav class="site-footer__legal" aria-label="Información legal">
+        <a href="#/aviso-legal">Aviso legal</a>
+        <a href="#/privacidad">Privacidad</a>
+        <a href="#/cookies">Cookies</a>
+        <a href="https://github.com/dariosr06engineering-eng/sr-pedidos" target="_blank" rel="noopener">Código en GitHub ↗</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Orden: configuración → datos → utilidades → estado → vistas → router/arranque -->
+  <script src="../static/js/config.js"></script>
+  <script src="../static/js/data.js"></script>
+  <script src="../static/js/utils.js"></script>
+  <script src="../static/js/store.js"></script>
+  <script src="../static/js/api-base.js"></script>
+  <script src="../static/js/api.js"></script>
+  <script src="../static/js/views/inicio.js"></script>
+  <script src="../static/js/views/carta.js"></script>
+  <script src="../static/js/views/catalogo.js"></script>
+  <script src="../static/js/views/checkout.js"></script>
+  <script src="../static/js/views/pago.js"></script>
+  <script src="../static/js/views/justificante.js"></script>
+  <script src="../static/js/router.js"></script>
+  <script src="../static/js/app.js"></script>
+  <script src="../static/js/efectos.js"></script>
+</body>
+</html>

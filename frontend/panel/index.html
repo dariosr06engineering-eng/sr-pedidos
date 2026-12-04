@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel del local · Pedidos SR</title>
+  <link rel="stylesheet" href="../static/css/fonts.css">
+  <link rel="stylesheet" href="../static/css/base.css">
+  <link rel="stylesheet" href="../static/css/panel.css">
+</head>
+<body class="panel">
+  <!-- Logotipo (se reutiliza con <use href="#logo">) -->
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="8" fill="currentColor"/>
+      <path d="M9.5 13h13l-1 9.6a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8Z" fill="var(--logo-ink, #000)"/>
+      <path d="M12.8 13v-1.6a3.2 3.2 0 0 1 6.4 0V13" stroke="var(--logo-ink, #000)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    </symbol>
+  </svg>
+
+  <!-- ============ ACCESO ============ -->
+  <main class="login" data-pantalla="login" hidden>
+    <form class="login__card card" data-login-form novalidate>
+      <span class="login__mark" aria-hidden="true"><svg class="logo" viewBox="0 0 32 32" width="40" height="40"><use href="#logo"/></svg></span>
+      <h1 class="login__title">Panel del local</h1>
+      <p class="login__subtitle">Pedidos SR · Acceso del personal</p>
+
+      <div class="field">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" type="text" autocomplete="username" required maxlength="50">
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+      </div>
+      <p class="form-error" data-login-error role="alert" hidden></p>
+      <button class="btn btn--primary btn--block btn--lg" type="submit" data-login-button>Entrar</button>
+    </form>
+  </main>
+
+  <!-- ============ PANEL ============ -->
+  <div class="app" data-pantalla="app" hidden>
+    <header class="topbar">
+      <div class="topbar__brand">
+        <svg class="logo topbar__mark" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><use href="#logo"/></svg>
+        <span>Pedidos SR</span><span class="topbar__sep" aria-hidden="true">/</span><span class="topbar__sub">Panel</span>
+      </div>
+      <span class="estado-servicio" data-estado-servicio></span>
+      <div class="topbar__user">
+        <span data-usuario></span>
+        <button class="btn btn--ghost btn--sm" type="button" data-action="logout">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Secciones del panel">
+      <button class="tab" type="button" data-tab="pedidos" aria-pressed="true">📋 Pedidos de hoy <span class="tab__count" data-count-pendientes></span></button>
+      <button class="tab" type="button" data-tab="nuevo" aria-pressed="false">➕ Nuevo pedido</button>
+      <button class="tab" type="button" data-tab="productos" aria-pressed="false">🍽️ Productos</button>
+      <button class="tab" type="button" data-tab="ventas" aria-pressed="false">📊 Ventas</button>
+      <button class="tab" type="button" data-tab="servicio" aria-pressed="false">⚙️ Servicio online</button>
+    </nav>
+
+    <p class="aviso" data-aviso role="status" hidden></p>
+
+    <!-- Pedidos de hoy -->
+    <section class="seccion" data-seccion="pedidos" aria-labelledby="t-pedidos">
+      <div class="seccion__head">
+        <h1 id="t-pedidos" class="seccion__title">Pedidos de hoy</h1>
+        <div class="filtros" role="group" aria-label="Filtrar pedidos">
+          <button class="filtro" type="button" data-filtro="pendientes" aria-pressed="true">Por entregar</button>
+          <button class="filtro" type="button" data-filtro="entregados" aria-pressed="false">Entregados</button>
+          <button class="filtro" type="button" data-filtro="todos" aria-pressed="false">Todos</button>
+        </div>
+      </div>
+      <p class="seccion__hint">Se actualiza solo cada 20 segundos. <span data-actualizado></span></p>
+      <ul class="pedidos" data-lista-pedidos></ul>
+    </section>
+
+    <!-- Registrar pedido (teléfono o mostrador) -->
+    <section class="seccion" data-seccion="nuevo" aria-labelledby="t-nuevo" hidden>
+      <div class="seccion__head">
+        <h1 id="t-nuevo" class="seccion__title">Registrar pedido</h1>
+      </div>
+      <p class="seccion__hint">Para pedidos por teléfono o hechos en el mostrador. Se pagan al recogerlos: al entregarlos, indica si han pagado en efectivo o con tarjeta.</p>
+      <form class="nuevo" data-form-nuevo novalidate>
+        <div class="nuevo__carta" data-nuevo-carta></div>
+        <aside class="card nuevo__resumen" aria-labelledby="t-nuevo-resumen">
+          <h2 id="t-nuevo-resumen" class="card__title">Pedido</h2>
+          <div class="filtros" role="group" aria-label="Cómo llega el pedido">
+            <button class="filtro" type="button" data-origen="TELEFONO" aria-pressed="true">📞 Por teléfono</button>
+            <button class="filtro" type="button" data-origen="LOCAL" aria-pressed="false">🏪 En el local</button>
+          </div>
+          <div class="field">
+            <label for="nuevo-nombre">Nombre del cliente</label>
+            <input id="nuevo-nombre" name="nombre" type="text" required maxlength="100" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="nuevo-telefono">Teléfono <span class="optional">(opcional)</span></label>
+            <input id="nuevo-telefono" name="telefono" type="tel" maxlength="20" autocomplete="off"
+                   pattern="[0-9 +\(\)\-]*" title="Solo números, espacios y los signos + ( ) -">
+          </div>
+          <ul class="nuevo__lineas" data-nuevo-lineas></ul>
+          <p class="nuevo__aviso" data-nuevo-aviso hidden></p>
+          <p class="nuevo__total">Total <strong data-nuevo-total>0,00 €</strong></p>
+          <p class="nuevo__recogida" data-nuevo-recogida></p>
+          <button class="btn btn--primary btn--lg btn--block" type="submit" data-nuevo-enviar>Registrar pedido</button>
+          <button class="btn btn--ghost btn--block" type="button" data-nuevo-vaciar>Empezar de nuevo</button>
+        </aside>
+      </form>
+    </section>
+
+    <!-- Productos -->
+    <section class="seccion" data-seccion="productos" aria-labelledby="t-productos" hidden>
+      <div class="seccion__head">
+        <h1 id="t-productos" class="seccion__title">Productos</h1>
+      </div>
+      <p class="seccion__hint">Desactiva un producto cuando se agote: dejará de poder pedirse al momento. Algunas secciones, además, solo se venden de noche.</p>
+      <div class="card grupo ingredientes-card">
+        <h2 class="card__title">Componentes</h2>
+        <p class="seccion__hint">Si se acaba un componente, desactívalo: no se podrá pedir nada que lo lleve.</p>
+        <ul class="productos" data-lista-ingredientes></ul>
+      </div>
+      <div data-lista-productos></div>
+    </section>
+
+    <!-- Ventas (estadísticas) -->
+    <section class="seccion" data-seccion="ventas" aria-labelledby="t-ventas" hidden>
+      <div class="seccion__head">
+        <h1 id="t-ventas" class="seccion__title">Ventas</h1>
+        <div class="filtros" role="group" aria-label="Vista del gráfico">
+          <button class="filtro" type="button" data-vista="DIARIA" aria-pressed="true">Diaria</button>
+          <button class="filtro" type="button" data-vista="SEMANAL" aria-pressed="false">Semanal</button>
+          <button class="filtro" type="button" data-vista="MENSUAL" aria-pressed="false">Mensual</button>
+          <button class="filtro" type="button" data-vista="ANUAL" aria-pressed="false">Anual</button>
+        </div>
+      </div>
+      <p class="seccion__hint">Solo cuenta lo cobrado (web y mostrador). Toca una barra para ver qué se vendió.</p>
+
+      <div class="card ventas-card">
+        <dl class="ventas-resumen" data-ventas-resumen></dl>
+        <div class="ventas-nav">
+          <button class="btn btn--ghost btn--sm" type="button" data-ventas-atras>← Anteriores</button>
+          <span class="ventas-nav__rango" data-ventas-rango></span>
+          <button class="btn btn--ghost btn--sm" type="button" data-ventas-adelante>Siguientes →</button>
+        </div>
+        <div class="grafico" data-ventas-grafico></div>
+      </div>
+
+      <div class="card ventas-detalle" data-ventas-detalle aria-live="polite" hidden>
+        <h2 class="card__title" data-ventas-detalle-titulo></h2>
+        <p class="ventas-detalle__total">Total vendido (bruto): <strong data-ventas-detalle-total></strong></p>
+        <table class="ventas-tabla">
+          <thead><tr><th scope="col">Producto</th><th scope="col" class="num">Unidades</th></tr></thead>
+          <tbody data-ventas-detalle-lista></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Servicio online -->
+    <section class="seccion" data-seccion="servicio" aria-labelledby="t-servicio" hidden>
+      <div class="seccion__head">
+        <h1 id="t-servicio" class="seccion__title">Servicio online</h1>
+      </div>
+
+      <div class="card servicio-card">
+        <h2 class="card__title">Pedidos en línea</h2>
+        <p class="servicio-estado" data-servicio-texto></p>
+        <button class="btn btn--lg btn--block" type="button" data-action="toggle-servicio"></button>
+        <p class="servicio-solo-admin" data-servicio-solo-admin hidden>🔒 Solo el administrador puede activar o desactivar los pedidos online.</p>
+        <p class="seccion__hint">Si lo desactivas, la web sigue mostrando el catálogo pero no deja hacer pedidos.</p>
+      </div>
+
+      <form class="card servicio-card" data-form-espera novalidate>
+        <h2 class="card__title">Tiempo medio de espera</h2>
+        <p class="seccion__hint">Se le muestra al cliente antes de pedir y en su justificante (hora estimada de recogida).</p>
+        <div class="presets" role="group" aria-label="Tiempos rápidos">
+          <button class="filtro" type="button" data-preset="20">20 min</button>
+          <button class="filtro" type="button" data-preset="30">30 min</button>
+          <button class="filtro" type="button" data-preset="45">45 min</button>
+          <button class="filtro" type="button" data-preset="60">60 min</button>
+        </div>
+        <div class="field espera-field">
+          <label for="espera">Minutos (entre 5 y 240)</label>
+          <input id="espera" name="espera" type="number" min="5" max="240" step="5" required inputmode="numeric">
+        </div>
+        <button class="btn btn--primary" type="submit">Guardar tiempo de espera</button>
+      </form>
+    </section>
+  </div>
+
+  <script src="../static/js/config.js"></script>
+  <script src="../static/js/utils.js"></script>
+  <script src="../static/js/api-base.js"></script>
+  <script src="../static/js/panel.js"></script>
+</body>
+</html>

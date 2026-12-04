@@ -1,0 +1,47 @@
+/* =========================================================
+   checkout.css — formulario de pago, resumen y confirmación del pago
+   ========================================================= */
+
+.checkout-layout { display: grid; gap: var(--s-5); align-items: start; }
+@media (min-width: 900px) {
+  .checkout-layout { grid-template-columns: 1fr 360px; gap: var(--s-6); }
+  .order-summary { position: sticky; top: calc(var(--header-h) + var(--s-5)); }
+}
+/* En móvil, el resumen va antes del formulario */
+@media (max-width: 899px) {
+  .order-summary { order: -1; }
+}
+
+.checkout-form { display: flex; flex-direction: column; gap: var(--s-5); min-width: 0; }
+.checkout-form > *, .order-summary { animation: rise .5s var(--ease) both; }
+.checkout-form > :nth-child(2) { animation-delay: .05s; }
+.order-summary { animation-delay: .08s; }
+
+.form-error { color: var(--danger); font-size: .9rem; }
+
+.summary-list { display: flex; flex-direction: column; gap: var(--s-2); }
+.summary-item { display: flex; justify-content: space-between; gap: var(--s-3); font-size: .92rem; }
+.summary-item__qty { color: var(--fg-3); font-family: var(--f-mono); margin-right: var(--s-2); }
+.summary-item__price { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.summary-item.is-agotado { color: var(--fg-3); }
+.summary-note { margin-top: var(--s-2); font-size: .82rem; color: var(--danger); }
+
+/* ---------- Pago en la pasarela (Stripe) ---------- */
+.pago-seguro p { color: var(--fg-2); font-size: .95rem; }
+.pago-seguro p strong { color: var(--fg); font-weight: 500; }
+.pago-seguro p + p { margin-top: var(--s-3); }
+.pago-seguro__nota { font-size: .85rem; color: var(--fg-3) !important; }
+.pago-seguro__tiempo { font-size: .88rem; color: var(--warning) !important; }
+
+/* ---------- Confirmación del pago al volver de la pasarela ---------- */
+.view--pago .view-header { padding-block: var(--s-6) var(--s-4); }
+.pago-estado__icono {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  font-size: 1.6rem; font-weight: 600; margin-bottom: var(--s-3);
+}
+.pago-estado__icono[data-estado="cargando"] {
+  border: 2px solid var(--line-strong); border-top-color: var(--fg);
+  animation: spin .9s linear infinite;
+}
+.pago-estado__icono[data-estado="error"] { background: var(--danger-bg); color: var(--danger); border: 1px solid rgb(255 97 102 / .3); }
