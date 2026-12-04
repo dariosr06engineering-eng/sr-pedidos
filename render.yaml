@@ -46,5 +46,7 @@ services:
         value: "true"
       - key: SERVER_FORWARD_HEADERS_STRATEGY
         value: native
+      # Sin caché en el navegador: así los cambios de la web se ven al momento (los archivos CSS/JS
+      # llevan además «?v=N» en index.html)
       - key: FRONTEND_CACHE_SEGUNDOS
-        value: "600"
+        value: "0"

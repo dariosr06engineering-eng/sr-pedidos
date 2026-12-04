@@ -7,16 +7,16 @@
   <meta name="description" content="Pedidos SR: web de pedidos online para recoger en el local. Catálogo en tiempo real, pago con Stripe, justificante con código de recogida y panel para el personal. Proyecto de demostración.">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
-  <link rel="icon" href="../static/img/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../static/css/fonts.css">
-  <link rel="stylesheet" href="../static/css/base.css">
-  <link rel="stylesheet" href="../static/css/layout.css">
-  <link rel="stylesheet" href="../static/css/inicio.css">
-  <link rel="stylesheet" href="../static/css/carta.css">
-  <link rel="stylesheet" href="../static/css/catalogo.css">
-  <link rel="stylesheet" href="../static/css/checkout.css">
-  <link rel="stylesheet" href="../static/css/justificante.css">
-  <link rel="stylesheet" href="../static/css/legal.css">
+  <link rel="icon" href="../static/img/logo.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/css/fonts.css?v=2">
+  <link rel="stylesheet" href="../static/css/base.css?v=2">
+  <link rel="stylesheet" href="../static/css/layout.css?v=2">
+  <link rel="stylesheet" href="../static/css/inicio.css?v=2">
+  <link rel="stylesheet" href="../static/css/carta.css?v=2">
+  <link rel="stylesheet" href="../static/css/catalogo.css?v=2">
+  <link rel="stylesheet" href="../static/css/checkout.css?v=2">
+  <link rel="stylesheet" href="../static/css/justificante.css?v=2">
+  <link rel="stylesheet" href="../static/css/legal.css?v=2">
 </head>
 <body data-route="inicio">
   <!-- Logotipo (se reutiliza con <use href="#logo">) -->
@@ -472,21 +472,23 @@
     </div>
   </footer>
 
-  <!-- Orden: configuración → datos → utilidades → estado → vistas → router/arranque -->
-  <script src="../static/js/config.js"></script>
-  <script src="../static/js/data.js"></script>
-  <script src="../static/js/utils.js"></script>
-  <script src="../static/js/store.js"></script>
-  <script src="../static/js/api-base.js"></script>
-  <script src="../static/js/api.js"></script>
-  <script src="../static/js/views/inicio.js"></script>
-  <script src="../static/js/views/carta.js"></script>
-  <script src="../static/js/views/catalogo.js"></script>
-  <script src="../static/js/views/checkout.js"></script>
-  <script src="../static/js/views/pago.js"></script>
-  <script src="../static/js/views/justificante.js"></script>
-  <script src="../static/js/router.js"></script>
-  <script src="../static/js/app.js"></script>
-  <script src="../static/js/efectos.js"></script>
+  <!-- «?v=N»: versión de los archivos. Súbela al cambiar CSS o JS para que los navegadores no usen
+       la copia guardada (Render y GitHub Pages dejan guardarlos 10 minutos).
+       Orden: configuración → datos → utilidades → estado → vistas → router/arranque -->
+  <script src="../static/js/config.js?v=2"></script>
+  <script src="../static/js/data.js?v=2"></script>
+  <script src="../static/js/utils.js?v=2"></script>
+  <script src="../static/js/store.js?v=2"></script>
+  <script src="../static/js/api-base.js?v=2"></script>
+  <script src="../static/js/api.js?v=2"></script>
+  <script src="../static/js/views/inicio.js?v=2"></script>
+  <script src="../static/js/views/carta.js?v=2"></script>
+  <script src="../static/js/views/catalogo.js?v=2"></script>
+  <script src="../static/js/views/checkout.js?v=2"></script>
+  <script src="../static/js/views/pago.js?v=2"></script>
+  <script src="../static/js/views/justificante.js?v=2"></script>
+  <script src="../static/js/router.js?v=2"></script>
+  <script src="../static/js/app.js?v=2"></script>
+  <script src="../static/js/efectos.js?v=2"></script>
 </body>
 </html>
