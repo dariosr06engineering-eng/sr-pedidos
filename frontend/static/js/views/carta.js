@@ -22,7 +22,9 @@ App.views.carta = (function () {
       if (!btn) return;
       const destino = document.getElementById("carta-" + btn.dataset.ir);
       if (!destino) return;
-      const offset = qs(".site-header").offsetHeight + el.nav.offsetHeight + 16;
+      // La barra de secciones solo tapa el contenido cuando está fija arriba (en el móvil no lo está)
+      const fija = getComputedStyle(el.nav).position === "sticky";
+      const offset = qs(".site-header").offsetHeight + (fija ? el.nav.offsetHeight : 0) + 16;
       window.scrollTo({ top: destino.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
     });
 

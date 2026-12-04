@@ -4,13 +4,14 @@
 
 .carta-nav {
   position: sticky; top: var(--header-h); z-index: 10;
-  display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none;
+  display: flex; flex-wrap: wrap; gap: var(--s-2);   /* todas las secciones a la vista, sin scroll oculto */
   margin-inline: calc(-1 * var(--s-5)); padding: var(--s-3) var(--s-5);
   background: rgb(0 0 0 / .8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
-.carta-nav::-webkit-scrollbar { display: none; }
 @media (max-width: 520px) { .carta-nav { margin-inline: calc(-1 * var(--s-4)); padding-inline: var(--s-4); } }
+/* En el móvil ocuparía varias líneas: deja de quedarse fija arriba para no tapar la carta */
+@media (max-width: 640px) { .carta-nav { position: static; } }
 
 .carta { display: flex; flex-direction: column; gap: var(--s-8); margin-top: var(--s-6); }
 .carta > * { animation: rise .5s var(--ease) both; }

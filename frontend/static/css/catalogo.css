@@ -9,11 +9,8 @@
 .catalogo { min-width: 0; }
 
 /* ---------- Pestañas de categoría (también en la carta) ---------- */
-.category-tabs {
-  display: flex; gap: var(--s-2); overflow-x: auto; padding-bottom: var(--s-2); margin-bottom: var(--s-5);
-  scrollbar-width: none;
-}
-.category-tabs::-webkit-scrollbar { display: none; }
+/* Todas las pestañas a la vista: si no caben en una línea, bajan a la siguiente (sin scroll oculto) */
+.category-tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-5); }
 .category-tab {
   flex: none; height: 34px; padding: 0 var(--s-4);
   border: 1px solid var(--line); border-radius: 999px; background: var(--bg-1); color: var(--fg-2);
